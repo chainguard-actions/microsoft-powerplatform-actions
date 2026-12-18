@@ -1,14 +1,165 @@
-# microsoft/powerplatform-actions
+# Power Platform Actions
 
-Power Platform Actions Install -- Installs the Power Platform CLI (pac) for use in other actions.  Pulls from nuget.org if arguments are not provided.
+This repo provides multiple [GitHub Actions for the Power Platform](https://aka.ms/PowerPlatformGitHub); for more general info on [GitHub Actions](https://help.github.com/en/actions).
+Each action wraps the existing [Power Platform CLI](https://aka.ms/PowerPlatformCLI).
 
-Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at [https://github.com/microsoft/powerplatform-actions](https://github.com/microsoft/powerplatform-actions).
+Detailed documentation on GitHub actions for Power Platform is available [here](https://aka.ms/poweractionsdocs).
 
-## Versions
+Sample workflows and detailed instructions are available in our [GitHub actions lab repo](https://github.com/microsoft/powerplatform-actions-lab)
+but if you are already familiar with GitHub actions and Power Platform solutions, simply add below to your existing workflows;
+also add the secret `MYPASSWORD` to your repository's 'Settings' | 'Secrets'
 
-| Version | Tag | Upstream commit | Hardening report |
-|---------|-----|-----------------|------------------|
-| v1.9.2 | [`v1.9.2`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/tree/v1.9.2) | [`59c0b2a`](https://github.com/microsoft/powerplatform-actions/commit/59c0b2abadc26618ca914c689ab9dc399da4d6bb) | [`actions-install`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/actions-install/HARDENING.md), [`add-solution-component`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/add-solution-component/HARDENING.md), [`assign-group`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/assign-group/HARDENING.md), [`assign-user`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/assign-user/HARDENING.md), [`backup-environment`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/backup-environment/HARDENING.md), [`branch-solution`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/branch-solution/HARDENING.md), [`catalog-status`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/catalog-status/HARDENING.md), [`check-solution`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/check-solution/HARDENING.md), [`clone-solution`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/clone-solution/HARDENING.md), [`copy-environment`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/copy-environment/HARDENING.md), [`create-environment`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/create-environment/HARDENING.md), [`delete-environment`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/delete-environment/HARDENING.md), [`delete-solution`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/delete-solution/HARDENING.md), [`deploy-package`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/deploy-package/HARDENING.md), [`download-paportal`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/download-paportal/HARDENING.md), [`export-data`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/export-data/HARDENING.md), [`export-solution`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/export-solution/HARDENING.md), [`import-data`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/import-data/HARDENING.md), [`import-solution`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/import-solution/HARDENING.md), [`install-catalog`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/install-catalog/HARDENING.md), [`pack-solution`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/pack-solution/HARDENING.md), [`publish-solution`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/publish-solution/HARDENING.md), [`reset-environment`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/reset-environment/HARDENING.md), [`restore-environment`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/restore-environment/HARDENING.md), [`set-online-solution-version`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/set-online-solution-version/HARDENING.md), [`submit-catalog`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/submit-catalog/HARDENING.md), [`unpack-solution`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/unpack-solution/HARDENING.md), [`update-solution-version`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/update-solution-version/HARDENING.md), [`upgrade-solution`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/upgrade-solution/HARDENING.md), [`upload-paportal`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/upload-paportal/HARDENING.md), [`who-am-i`](https://github.com/chainguard-actions/microsoft-powerplatform-actions/blob/v1.9.2/who-am-i/HARDENING.md) |
+```yaml
+jobs:
+  build:
+
+    runs-on: windows-latest   # alternate runner OS is: ubuntu-latest
+
+    steps:
+    - name: Install Power Platform Tools
+      uses: microsoft/powerplatform-actions/actions-install@v1
+
+    - name: Export Solution
+      uses: microsoft/powerplatform-actions/export-solution@v1
+      with:
+        environment-url: 'https://myenv.crm.dynamics.com'
+        user-name: 'me@myenv.onmicrosoft.com'
+        password-secret: ${{ secrets.MYPASSWORD }}
+        solution-name: aSolution
+        solution-output-file: 'aSolution.zip'
+        working-directory: 'out'
+
+    - name: Unpack Solution
+      uses: microsoft/powerplatform-actions/unpack-solution@v1
+      with:
+        solution-file: 'out/aSolution1.zip'
+        solution-folder: 'out/solutions/solution one'
+        solution-type: 'Unmanaged'
+        overwrite-files: true
+
+    - name: Publish Solution
+      uses: microsoft/powerplatform-actions/publish-solution@v1
+      with:
+        environment-url: 'https://myenv.crm.dynamics.com'
+        user-name: 'me@myenv.onmicrosoft.com'
+        password-secret: ${{ secrets.MYPASSWORD }}
+
+    - name: Prepare solution changes for check-in into source control
+      uses: microsoft/powerplatform-actions/branch-solution@v1
+      with:
+        solution-folder: 'out/solutions/solution one'
+        solution-target-folder: 'src/solutions/solution1'
+        token: ${{ secrets.GITHUB_TOKEN }}
+```
+
+[![pull-request-validation](https://github.com/microsoft/powerplatform-actions/actions/workflows/pull-request.yml/badge.svg)](https://github.com/microsoft/powerplatform-actions/actions/workflows/pull-request.yml)
+
+## Contributing
+
+This project will welcome community contributions in the near future. For suggestions and ideas, please use the [Issues section](https://github.com/microsoft/powerplatform-actions/issues) of this repo.
+
+This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
+For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or
+contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
+
+## Setting Up Dev Environment
+
+Windows, macOS or Linux:
+
+- [Node.js LTS (currently v12)](https://nodejs.org/en/download/)
+- gulp CLI: ```npm install -g gulp-cli```
+- [git](https://git-scm.com/downloads)
+- [VS Code](https://code.visualstudio.com/Download) or your different favorite editor
+- recommended VSCode extensions:
+  - [EditorConfig for VS Code (editorconfig.editorconfig)](https://github.com/editorconfig/editorconfig-vscode)
+  - [ESLint (dbaeumer.vscode-eslint)](https://github.com/Microsoft/vscode-eslint)
+  - [GitLens (eamodio.gitlens)](https://github.com/eamodio/vscode-gitlens)
+  - [markdownlint (davidanson.vscode-markdownlint)](https://github.com/DavidAnson/vscode-markdownlint)
+  - [Mocha sidebar (maty.vscode-mocha-sidebar)](https://github.com/maty21/mocha-sidebar)
+- TEMPORARY:
+  - Create a PAT for the Azure DevOps org ```msazure``` with scope: package(read) and add it as local environment variable.
+  ```Powershell
+  [Environment]::SetEnvironmentVariable('AZ_DevOps_Read_PAT', '<yourPAT>', [EnvironmentVariableTarget]::User)
+  ```
+  - Create a [PAT in GitHub](https://github.com/settings/tokens) to read packages, and enable SSO for the microsoft organization.
+  Then add it to your *~/.npmrc* file or use the `npm login --scope=@microsoft --registry=https://npm.pkg.github.com` command,
+  as documented [here](https://docs.github.com/en/packages/guides/configuring-npm-for-use-with-github-packages#authenticating-with-a-personal-access-token).
+  This will only be needed until the `@microsoft/powerplatform-cli-wrapper` repo is made public.
+
+If developing on Linux or macOS, you will also need to install `git-lfs`.  (It is prepackaged with the Git installer for Windows.)
+Follow the [instructions here](https://docs.github.com/en/github/managing-large-files/installing-git-large-file-storage) for your environment.
+
+## Getting Started
+
+Clone, restore modules, build and run:
+
+```bash
+git clone https://github.com/microsoft/powerplatform-actions.git
+cd powerplatform-actions
+npm install
+gulp
+```
+
+## PR integration test configuration
+
+The PR workflow uses a service principal in an approved test tenant with capacity
+for two disposable Sandbox environments. Configure these repository Actions secrets:
+`PP_CI_APP_ID` (application client ID), `PP_CI_TENANT_ID`, and `PP_CI_CLIENT_SECRET`.
+An authorized administrator must register the application as a
+[Power Platform management application](https://learn.microsoft.com/power-platform/admin/powerplatform-api-create-service-principal).
+This grants broad tenant-level management access; do not use a customer tenant.
+
+Configure repository Actions variables `PP_CI_TEST_USER_ID` (test user's Entra object ID),
+`PP_CI_TEST_GROUP_ID` (test security group's object ID), and `PP_CI_TEST_APP_ID`
+(a separate test application's client ID). The test application needs no credential
+and must not be the CI authentication application.
+
+The workflow grants the CI application System Administrator access only in each
+newly created test environment, runs user/application/group assignment and solution
+tests using service-principal authentication, and deletes that environment even if
+a later test fails. Environment names include the run ID and attempt to avoid
+collisions. This workflow no longer exercises username/password authentication;
+the separate rolling workflow configuration is unchanged.
+
+## Refreshing actions in dist folder
+
+In a clean working directory, run ```npm run update-dist``` and commit and push only the updates in the ```./dist``` folder.
+
+If you have updated the Linux PAC package version (especially from a Windows host), double check that the `pac` executable has the execute flag set.  Run
+```bash
+git ls-tree HEAD dist/pac_linux/tools/pac
+```
+and check that the leftmost value should be `100755`.  Example output:
+```bash
+100755 blob 00034fe2fe80faca43030481877760674409d739    dist/pac_linux/tools/pac
+```
+If the file mode does not match, run
+```bash
+git update-index --chmod=+x dist/pac_linux/tools/pac
+```
+prior to commiting the changes.
+## Details
+
+[CLI command for pac](https://docs.microsoft.com/en-us/powerapps/developer/common-data-service/powerapps-cli#solution)
+
+## References
+
+### ADAL/MSAL
+
+### CustomerEngagement API
+
+- [WebAPI](https://docs.microsoft.com/en-us/powerapps/developer/common-data-service/webapi/overview)
+- [WebAPI REST API](https://docs.microsoft.com/en-us/dynamics365/customer-engagement/web-api/about?view=dynamics-ce-odata-9)
+- [OrgService](https://docs.microsoft.com/en-us/powerapps/developer/common-data-service/org-service/overview)
+- [Org url discovery](https://docs.microsoft.com/en-us/powerapps/developer/common-data-service/webapi/discover-url-organization-web-api)
+
+### Power Platform Environment Admin (BAP)
+
+- [Environments Overview](https://docs.microsoft.com/en-us/power-platform/admin/environments-overview)
+
+### How to make GitHub Actions and Build Tools compatible with latest PAC CLI?
+
+[Please refer steps in Cli-Wrapper](https://github.com/microsoft/powerplatform-cli-wrapper/blob/main/README.md)
 
 ## Privacy
 
